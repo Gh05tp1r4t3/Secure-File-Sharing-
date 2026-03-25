@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Register — Secure File Share</title>
+  <link rel="stylesheet" href="/frontend/style.css">
+  <style>
+    .register-container { max-width: 480px; margin: 0 auto; margin-top: 40px; }
+    .form-group { margin-bottom: 20px; }
+    .info-box { 
+      background: linear-gradient(135deg, rgba(102,126,234,0.05) 0%, rgba(118,75,162,0.05) 100%);
+      padding: 16px; 
+      border-radius: 10px; 
+      border-left: 4px solid var(--primary);
+      margin-bottom: 20px;
+      font-size: 0.95rem;
+      color: #1f2937;
+    }
+    .requirements {
+      background: #f3f4f6;
+      padding: 12px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      margin-top: 8px;
+    }
+    .requirement { display: flex; align-items: center; margin: 6px 0; }
+    .requirement.met { color: var(--success); }
+    .requirement.unmet { color: #9ca3af; }
+    .requirement::before { content: '○'; margin-right: 8px; font-weight: bold; }
+    .requirement.met::before { content: '✓'; }
+    h2 { background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">🔒 Secure File Share</div>
+    <nav>
+      <a href="/">Home</a>
+      <a href="/frontend/register.html">Register</a>
+      <a href="/frontend/login.html">Login</a>
+    </nav>
+    <div id="authStatus" class="notice"></div>
+  </header>
+
+  <main>
+    <div class="card register-container">
+      <h2>Create Account</h2>
+      <p class="muted">Join our secure file sharing platform</p>
+
+      <div class="info-box">
+        <strong>🔐 Security Note:</strong> Your RSA keypair is generated locally in your browser. Only the public key is sent to the server.
+      </div>
+
+      <div class="form-group">
+        <label for="regUsername">📧 Username</label>
+        <input id="regUsername" type="text" placeholder="Choose a username (3-20 chars)" autocomplete="username">
+        <div style="font-size: 0.85rem; color: #667eea; margin-top: 5px;">Letters, numbers, and underscores only</div>
+      </div>
+
+      <div class="form-group">
+        <label for="regPassword">🔐 Password</label>
+        <input id="regPassword" type="password" placeholder="Create a strong password" autocomplete="new-password">
+        <div class="requirements">
+          <div class="requirement unmet" id="req-length">At least 8 characters</div>
+          <div class="requirement unmet" id="req-upper">Contains uppercase letters</div>
+          <div class="requirement unmet" id="req-lower">Contains lowercase letters</div>
+          <div class="requirement unmet" id="req-number">Contains numbers</div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="regRole">👤 Role (Optional)</label>
+        <select id="regRole" style="max-width: none;">
+          <option value="viewer">Viewer - Can only download files</option>
+          <option value="editor">Editor - Can upload and download</option>
+          <option value="admin">Admin - Full access</option>
+        </select>
+        <div style="font-size: 0.85rem; color: #667eea; margin-top: 5px;">Default role is "viewer"</div>
+      </div>
+
+      <div style="margin-top: 24px; display: flex; gap: 12px;">
+        <button id="btnRegister" style="flex: 1;">Create Account</button>
+        <a href="/" style="flex: 0 0 auto;">
+          <button class="secondary" style="width: 100%;">Cancel</button>
+        </a>
+      </div>
+
+      <div id="regResult"></div>
+
+      <p style="text-align: center; margin-top: 20px; font-size: 0.9rem; color: #667eea;">
+        Already have an account? <a href="/frontend/login.html" style="color: var(--primary); text-decoration: none; font-weight: 600;">Sign in</a>
+      </p>
+    </div>
+  </main>
+
+  <script src="/frontend/main.js"></script>
+  <script>
+    // Password strength indicator
+    const passwordInput = document.getElementById('regPassword');
+    if(passwordInput) {
+      passwordInput.addEventListener('input', function() {
+        const pwd = this.value;
+        const checks = {
+          'req-length': pwd.length >= 8,
+          'req-upper': /[A-Z]/.test(pwd),
+          'req-lower': /[a-z]/.test(pwd),
+          'req-number': /[0-9]/.test(pwd)
+        };
+        
+        Object.entries(checks).forEach(([id, met]) => {
+          const el = document.getElementById(id);
+          if(el) {
+            el.classList.toggle('met', met);
+            el.classList.toggle('unmet', !met);
+          }
+        });
+      });
+    }
+  </script>
+</body>
+</html>

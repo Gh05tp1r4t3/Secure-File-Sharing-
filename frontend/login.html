@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Login — Secure File Share</title>
+  <link rel="stylesheet" href="/frontend/style.css">
+  <style>
+    .login-container { max-width: 480px; margin: 0 auto; margin-top: 40px; }
+    .form-group { margin-bottom: 20px; }
+    .totp-section { 
+      background: linear-gradient(135deg, rgba(102,126,234,0.05) 0%, rgba(118,75,162,0.05) 100%);
+      padding: 20px; 
+      border-radius: 12px; 
+      border: 2px solid rgba(102,126,234,0.2);
+      margin-top: 20px;
+    }
+    .totp-input-group { display: flex; gap: 10px; margin-top: 12px; }
+    .totp-input-group input { flex: 1; }
+    .totp-input-group button { flex: 0 0 120px; }
+    .totp-display {
+      background: linear-gradient(135deg, var(--success) 0%, #059669 100%);
+      padding: 20px;
+      border-radius: 10px;
+      margin-top: 15px;
+      display: none;
+      color: white;
+      text-align: center;
+    }
+    .totp-display.show { display: block; animation: slideIn 0.3s ease; }
+    .totp-code-value {
+      font-size: 36px;
+      font-weight: bold;
+      letter-spacing: 4px;
+      font-family: 'Courier New', monospace;
+      margin: 10px 0;
+      word-break: break-all;
+    }
+    .totp-timer {
+      font-size: 12px;
+      opacity: 0.9;
+      margin-top: 8px;
+    }
+    .totp-info { font-size: 12px; color: #667eea; margin-top: 8px; display: none; }
+    .totp-info.show { display: block; }
+    .error-message { 
+      background: #fee2e2; 
+      color: #7f1d1d; 
+      padding: 10px; 
+      border-radius: 8px; 
+      margin-top: 10px; 
+      display: none;
+      border-left: 4px solid var(--danger);
+    }
+    .error-message.show { display: block; }
+    h2 { background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+    .password-strength { margin-top: 8px; height: 4px; background: #e5e7eb; border-radius: 2px; }
+    .password-strength.strong { background: var(--success); }
+    .password-strength.medium { background: var(--warning); }
+    .password-strength.weak { background: var(--danger); }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">🔒 Secure File Share</div>
+    <nav>
+      <a href="/">Home</a>
+      <a href="/frontend/register.html">Register</a>
+      <a href="/frontend/login.html">Login</a>
+    </nav>
+    <div id="authStatus" class="notice"></div>
+  </header>
+
+  <main>
+    <div class="card login-container">
+      <h2>Welcome Back</h2>
+      <p class="muted">Sign in to your secure file vault</p>
+      
+      <div class="form-group">
+        <label for="loginUsername">📧 Username</label>
+        <input id="loginUsername" type="text" placeholder="Enter your username" autocomplete="username">
+      </div>
+
+      <div class="form-group">
+        <label for="loginPassword">🔐 Password</label>
+        <input id="loginPassword" type="password" placeholder="Enter your password" autocomplete="current-password">
+      </div>
+
+      <div class="totp-section">
+        <label for="loginTotp">🔑 Two-Factor Code (TOTP)</label>
+        <p class="muted" style="font-size: 0.9rem; margin-top: 5px;">Enter a 6-digit code from your authenticator app</p>
+        
+        <div class="totp-input-group">
+          <input id="loginTotp" type="text" placeholder="000000" maxlength="6" inputmode="numeric" style="font-size: 18px; font-weight: bold; letter-spacing: 2px; text-align: center;">
+          <button id="btnFetchTotp" type="button">Get Code</button>
+        </div>
+
+        <div class="error-message" id="totpError"></div>
+
+        <div class="totp-display" id="totpDisplay">
+          <div style="font-size: 12px; opacity: 0.9;">✓ Current TOTP Code</div>
+          <div class="totp-code-value" id="totpCodeValue">------</div>
+          <div class="totp-timer"><span id="totpTimer">60</span>s remaining • Code auto-copied ✓</div>
+        </div>
+
+        <div class="totp-info" id="totpInfo">
+          <strong>ℹ️ Tip:</strong> Click "Get Code" to fetch your current 6-digit code from the server (demo mode). In production, use your authenticator app.
+        </div>
+      </div>
+      
+      <div style="margin-top: 24px;">
+        <button id="btnLogin" style="width: 100%;">Sign In</button>
+      </div>
+
+      <div id="loginResult"></div>
+
+      <p style="text-align: center; margin-top: 20px; font-size: 0.9rem; color: #667eea;">
+        New user? <a href="/frontend/register.html" style="color: var(--primary); text-decoration: none; font-weight: 600;">Create account</a>
+      </p>
+    </div>
+  </main>
+
+  <script src="/frontend/main.js"></script>
+  <script>
+    // Show helpful tip after 2 seconds
+    setTimeout(() => {
+      const tip = document.getElementById('totpInfo');
+      if(tip) tip.classList.add('show');
+    }, 2000);
+  </script>
+</body>
+</html>

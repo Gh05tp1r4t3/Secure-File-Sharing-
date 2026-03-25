@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Files — Secure File Share</title>
+  <link rel="stylesheet" href="/frontend/style.css">
+  <style>
+    .files-container { max-width: 700px; margin: 0 auto; }
+    .files-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+    .files-header button { margin: 0; }
+    #filesList { list-style: none; padding: 0; margin: 0; }
+    #filesList li {
+      background: linear-gradient(135deg, #f9fafb 0%, #f3f4f6 100%);
+      border: 2px solid rgba(102, 126, 234, 0.1);
+      padding: 18px;
+      border-radius: 10px;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: all 0.3s ease;
+    }
+    #filesList li:hover {
+      box-shadow: 0 8px 20px rgba(102, 126, 234, 0.15);
+      border-color: var(--primary);
+    }
+    .file-info { flex: 1; }
+    .file-name-display { font-weight: 600; color: var(--primary); font-size: 1rem; margin-bottom: 4px; }
+    .file-meta { font-size: 0.85rem; color: var(--muted); }
+    .file-actions { display: flex; gap: 8px; }
+    .file-actions button { padding: 8px 16px; font-size: 0.9rem; white-space: nowrap; }
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      background: linear-gradient(135deg, rgba(102,126,234,0.05) 0%, rgba(118,75,162,0.05) 100%);
+      border-radius: 12px;
+      border: 2px dashed rgba(102, 126, 234, 0.2);
+    }
+    .empty-state-icon { font-size: 3rem; margin-bottom: 12px; }
+    .empty-state-text { color: var(--muted); margin-bottom: 16px; }
+    .empty-state-button { margin-top: 12px; }
+    h2 { background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+    .loading { text-align: center; padding: 20px; }
+    .loading::after { content: ' ⏳'; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">🔒 Secure File Share</div>
+    <nav>
+      <a href="/">Home</a>
+      <a href="/frontend/upload.html">Upload</a>
+      <a href="/frontend/files.html">Files</a>
+    </nav>
+    <div id="authStatus" class="notice"></div>
+  </header>
+
+  <main>
+    <div class="card files-container">
+      <div class="files-header">
+        <div>
+          <h2 style="margin: 0 0 8px 0;">📁 Your Files</h2>
+          <p class="muted" style="margin: 0;">Manage and download your encrypted files</p>
+        </div>
+        <button id="btnList">🔄 Refresh</button>
+      </div>
+
+      <div id="filesLoading" class="loading">Loading files...</div>
+      <div id="filesEmpty" class="empty-state" style="display: none;">
+        <div class="empty-state-icon">📭</div>
+        <div class="empty-state-text">No files uploaded yet</div>
+        <p style="font-size: 0.9rem; color: #667eea; margin: 0;">Start by uploading your first file</p>
+        <div class="empty-state-button">
+          <a href="/frontend/upload.html"><button>📤 Upload File</button></a>
+        </div>
+      </div>
+
+      <ul id="filesList"></ul>
+    </div>
+  </main>
+
+  <script src="/frontend/main.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', listFiles);
+  </script>
+</body>
+</html>

@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Upload — Secure File Share</title>
+  <link rel="stylesheet" href="/frontend/style.css">
+  <style>
+    .upload-container { max-width: 600px; margin: 0 auto; }
+    .file-drop-zone {
+      border: 3px dashed rgba(102, 126, 234, 0.3);
+      border-radius: 12px;
+      padding: 40px 20px;
+      text-align: center;
+      background: linear-gradient(135deg, rgba(102,126,234,0.05) 0%, rgba(118,75,162,0.05) 100%);
+      cursor: pointer;
+      transition: all 0.3s ease;
+      margin: 20px 0;
+    }
+    .file-drop-zone:hover, .file-drop-zone.drag-over {
+      border-color: var(--primary);
+      background: linear-gradient(135deg, rgba(102,126,234,0.1) 0%, rgba(118,75,162,0.1) 100%);
+    }
+    .file-drop-zone.drag-over {
+      transform: scale(1.02);
+    }
+    .file-drop-icon { font-size: 3rem; margin-bottom: 12px; }
+    .file-name { font-weight: 600; color: var(--primary); margin-top: 12px; }
+    .file-size { font-size: 0.85rem; color: var(--muted); }
+    .progress-bar {
+      width: 100%;
+      height: 6px;
+      background: #e5e7eb;
+      border-radius: 3px;
+      margin-top: 16px;
+      overflow: hidden;
+      display: none;
+    }
+    .progress-bar.show { display: block; }
+    .progress-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--primary) 0%, var(--accent) 100%);
+      width: 0%;
+      transition: width 0.3s ease;
+    }
+    .status-message {
+      margin-top: 16px;
+      padding: 12px;
+      border-radius: 8px;
+      display: none;
+    }
+    .status-message.show { display: block; }
+    .status-message.success { background: #d1fae5; color: #065f46; border-left: 4px solid var(--success); }
+    .status-message.error { background: #fee2e2; color: #7f1d1d; border-left: 4px solid var(--danger); }
+    .info-section {
+      background: linear-gradient(135deg, rgba(102,126,234,0.05) 0%, rgba(118,75,162,0.05) 100%);
+      padding: 16px;
+      border-radius: 10px;
+      border-left: 4px solid var(--primary);
+      margin-top: 20px;
+    }
+    .info-section h3 { margin: 0 0 8px 0; color: var(--primary); font-size: 1rem; }
+    .info-section p { margin: 4px 0; font-size: 0.9rem; color: #1f2937; }
+    h2 { background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">🔒 Secure File Share</div>
+    <nav>
+      <a href="/">Home</a>
+      <a href="/frontend/upload.html">Upload</a>
+      <a href="/frontend/files.html">Files</a>
+    </nav>
+    <div id="authStatus" class="notice"></div>
+  </header>
+
+  <main>
+    <div class="card upload-container">
+      <h2>📤 Upload & Encrypt</h2>
+      <p class="muted">Select a file to encrypt and upload securely. Your file is encrypted in your browser before being sent to the server.</p>
+
+      <div class="file-drop-zone" id="dropZone">
+        <div class="file-drop-icon">📁</div>
+        <div style="font-weight: 600; color: #1f2937;">Click to select or drag & drop</div>
+        <div style="font-size: 0.9rem; color: var(--muted); margin-top: 8px;">Maximum file size: 100 MB</div>
+      </div>
+
+      <input id="fileInput" type="file" style="display: none;" />
+
+      <div id="fileInfo" style="display: none; margin-top: 16px; padding: 12px; background: #f3f4f6; border-radius: 8px;">
+        <div style="font-size: 0.9rem; color: var(--muted);">Selected file:</div>
+        <div class="file-name" id="fileName">-</div>
+        <div class="file-size" id="fileSize">-</div>
+      </div>
+
+      <div class="progress-bar" id="progressBar">
+        <div class="progress-bar-fill" id="progressFill"></div>
+      </div>
+
+      <div class="status-message" id="statusMessage"></div>
+
+      <div style="margin-top: 20px; display: flex; gap: 12px;">
+        <button id="btnEncryptUpload" style="flex: 1;" disabled>🔐 Encrypt & Upload</button>
+        <a href="/frontend/files.html" style="flex: 1;">
+          <button class="secondary" style="width: 100%;">View Files</button>
+        </a>
+      </div>
+
+      <div id="uploadResult"></div>
+
+      <div class="info-section">
+        <h3>🔒 How it works</h3>
+        <p>✓ Your file is encrypted locally using AES-256-GCM</p>
+        <p>✓ The encryption key is wrapped with your public RSA key</p>
+        <p>✓ Only encrypted data is uploaded to the server</p>
+        <p>✓ You can decrypt the file later with your private key</p>
+      </div>
+    </div>
+  </main>
+
+  <script src="/frontend/main.js"></script>
+  <script>
+    const dropZone = document.getElementById('dropZone');
+    const fileInput = document.getElementById('fileInput');
+    const fileInfo = document.getElementById('fileInfo');
+    const fileName = document.getElementById('fileName');
+    const fileSize = document.getElementById('fileSize');
+    const uploadBtn = document.getElementById('btnEncryptUpload');
+
+    dropZone.addEventListener('click', () => fileInput.click());
+    
+    ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(event => {
+      dropZone.addEventListener(event, (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+      });
+    });
+
+    ['dragenter', 'dragover'].forEach(event => {
+      dropZone.addEventListener(event, () => dropZone.classList.add('drag-over'));
+    });
+
+    ['dragleave', 'drop'].forEach(event => {
+      dropZone.addEventListener(event, () => dropZone.classList.remove('drag-over'));
+    });
+
+    dropZone.addEventListener('drop', (e) => {
+      const files = e.dataTransfer.files;
+      if(files.length > 0) {
+        fileInput.files = files;
+        handleFileSelect();
+      }
+    });
+
+    fileInput.addEventListener('change', handleFileSelect);
+
+    function handleFileSelect() {
+      const file = fileInput.files[0];
+      if(!file) return;
+
+      fileName.textContent = file.name;
+      const sizeMB = (file.size / 1024 / 1024).toFixed(2);
+      fileSize.textContent = `${sizeMB} MB`;
+      fileInfo.style.display = 'block';
+      uploadBtn.disabled = false;
+    }
+  </script>
+</body>
+</html>
