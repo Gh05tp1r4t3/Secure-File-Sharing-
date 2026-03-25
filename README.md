@@ -196,11 +196,7 @@ python -m pytest tests.py
 - [ ] WebAuthn/FIDO2 authentication
 - [ ] Batch file upload/download
 
-## Team
 
-- **Fatima Farooq** (22I-1678) — Frontend Developer
-- **Rizwanullah** (22I-1767) — Backend Developer
-- **Fahad Raza** (22I-1768) — Security Specialist
 
 ## References
 
